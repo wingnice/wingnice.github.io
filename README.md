@@ -11,86 +11,71 @@ sitemap.xml     ← 給 Google 的網站地圖
 robots.txt      ← 允許搜尋引擎索引
 .nojekyll       ← 讓 GitHub Pages 原樣輸出檔案，不要跑 Jekyll
 UPDATE.md       ← 日後自行更新內容的操作手冊
+deploy.sh       ← 首次部署腳本（已執行完畢，保留備查）
 ```
 
 ---
 
-## 一、部署（GitHub Pages）
+## 一、部署狀態
 
-免費、無流量費、不會過期、Google 索引良好，改內容只要編輯檔案即可。
+**網站已上線：https://wingnice.github.io/**
 
-### 步驟
+- Repository：[wingnice/wingnice.github.io](https://github.com/wingnice/wingnice.github.io)（public）
+- GitHub Pages：`main` 分支 / 根目錄，HTTPS 已強制啟用
+- 全站網址設定（canonical、og:url、og:image、JSON-LD、sitemap、robots）皆已指向正式網址
 
-1. 註冊 / 登入 [github.com](https://github.com)
-
-2. 在終端機登入 GitHub CLI（這一步必須由你本人操作，因為要輸入帳號憑證）：
-
-   ```bash
-   gh auth login
-   ```
-
-   選 `GitHub.com` → `HTTPS` → `Login with a web browser`，把畫面上的代碼貼到瀏覽器完成授權。
-
-3. 建立 repository 並推送（把 `你的帳號` 換成實際的 GitHub 帳號）：
-
-   ```bash
-   cd ~/Desktop/wu-lab-site && git init -b main && git add -A && git commit -m "個人學術網站" && gh repo create 你的帳號.github.io --public --source=. --push
-   ```
-
-4. 開啟 Pages：
-
-   ```bash
-   gh api -X POST repos/你的帳號/你的帳號.github.io/pages -f "source[branch]=main" -f "source[path]=/"
-   ```
-
-5. 等 1–2 分鐘，網站會出現在 `https://你的帳號.github.io/`
-
-> **替代方案**：[Netlify Drop](https://app.netlify.com/drop) 可以直接把整個 `wu-lab-site` 資料夾拖上去，30 秒完成，但網址較隨機。
-> **自訂網域**：若要用學校網域或自購網域（例如 `wulab.tw`），在 GitHub 的 Settings → Pages → Custom domain 填入，再到網域商設定 DNS。
-
----
-
-## 二、部署後的三個必做設定
-
-### 1. 換掉預設網址（**這一步沒做，Google 會索引到錯的網址**）
-
-`index.html` 裡有 6 處 `https://example.github.io/`（`canonical`、`og:url`、`og:image`，以及 JSON-LD 的 `url` 與 `image`），`sitemap.xml` 有 2 處、`robots.txt` 有 1 處。
-
-一行指令全部改掉（把 `你的帳號` 換成實際帳號）：
+要重新部署或推送更新，在此資料夾執行：
 
 ```bash
-cd ~/Desktop/wu-lab-site && sed -i '' 's|https://example.github.io/|https://你的帳號.github.io/|g' index.html sitemap.xml robots.txt
+git add -A && git commit -m "更新內容" && git push
 ```
 
-### 2. 換上你自己的照片
+約 1 分鐘後生效。`deploy.sh` 是首次部署用的腳本，之後用不到了。
 
-目前用的是 AnkeCare 專欄的公開頭像，解析度只有 361×361，放大會糊。**建議換掉**：
+> **自訂網域**：若日後要用學校網域或自購網域（例如 `wulab.tw`），到 [Settings → Pages](https://github.com/wingnice/wingnice.github.io/settings/pages) 的 Custom domain 填入，再到網域商設定 DNS，最後把全站網址一併換掉：
+> ```bash
+> sed -i '' 's|https://wingnice.github.io/|https://新網域/|g' index.html sitemap.xml robots.txt
+> ```
+
+---
+
+## 二、還沒做完的兩件事
+
+### 1. 換上你自己的照片（建議優先處理）
+
+目前用的是 AnkeCare 專欄的公開頭像，解析度只有 **361×361**，放大會糊。
 
 1. 準備一張正方形、800×800 以上的照片
-2. 存成 `assets/portrait.jpg`，直接覆蓋現有檔案
+2. 存成 `assets/portrait.jpg`，覆蓋現有檔案
 3. 把 `assets/portrait.webp` 刪掉（網頁會自動退回讀 `.jpg`）
+4. `git add -A && git commit -m "更換大頭照" && git push`
 
-不需要改任何程式碼。若要連社群分享的預覽圖一起換，`assets/og-image.jpg` 也換成 1200×630 的新圖即可。
+不需要改任何程式碼。社群分享的預覽圖 `assets/og-image.jpg`（1200×630）若要一起換，直接覆蓋即可。
 
-### 3. 讓 Google 收錄
+### 2. 讓 Google 收錄
 
 網站上線不等於搜尋得到，要主動提交：
 
 1. 開 [Google Search Console](https://search.google.com/search-console)
-2. 選「網址前置字元」，填你的網址
-3. 驗證所有權：選「HTML 標記」，把它給的那行 `<meta name="google-site-verification" ...>` 貼進 `index.html`。檔案第 11 行附近已經留好位置：
+2. 選「網址前置字元」，填 `https://wingnice.github.io/`
+3. 驗證所有權：選「HTML 標記」，把它給的那行 `<meta name="google-site-verification" ...>` 填進 `index.html` 第 10 行附近已留好的位置：
 
    ```html
    <!-- <meta name="google-site-verification" content="貼上驗證碼"> -->
    ```
 
-   把註解拿掉、填入驗證碼，重新 push，回去按驗證
+   把註解符號拿掉、填入驗證碼，`git push`，回去按驗證
 4. 驗證後，左側「Sitemap」→ 填 `sitemap.xml` → 提交
-5. 左側「網址審查」→ 貼上首頁網址 → 「要求建立索引」
+5. 左側「網址審查」→ 貼上 `https://wingnice.github.io/` → 「要求建立索引」
 
 通常 3–14 天會出現在搜尋結果。搜尋「吳旻寰 實驗室」「吳旻寰 東海」應該就能找到。
 
-**加速收錄的關鍵不是 SEO 技巧，是外部連結。** 最有效的是請系辦在 [東海師資頁](https://swss.thu.edu.tw/web/teacher/detail_teacher.php?cid=&id=31) 的「個人網頁」欄位放上這個網址；其次是 Google Scholar 個人檔案的「首頁」欄位、東海教師歷程檔案，以及 AnkeCare 專欄作者簡介。
+**加速收錄的關鍵不是 SEO 技巧，是外部連結。** 依效果排序：
+
+1. 請系辦在 [東海師資頁](https://swss.thu.edu.tw/web/teacher/detail_teacher.php?cid=&id=31) 的「個人網頁」欄位放上這個網址
+2. Google Scholar 個人檔案的「首頁」欄位
+3. [東海教師歷程檔案](https://resume.thu.edu.tw/portfolio/main/mhwu/B00)
+4. AnkeCare 專欄作者簡介
 
 ---
 
